@@ -80,3 +80,27 @@ A problem card also publishes a retained record on `APK.audio/System/Problems/{s
 |---|---|
 | ISO 16739-1:2024 (IFC4X3_ADD2) | the `.ifc` twin of the saved model |
 | 120/208 V three-phase four-wire | sample mains text |
+
+## Model, library and IFC details
+
+| Item | Contract | Kept by |
+|---|---|---|
+| more block fields | `name`, `interruptingKA` (kA, no default), `boardWeightKg` | [`js/powerChainModel.js:228`](../../js/powerChainModel.js#L228) |
+| load component | `{part, name, watts, heatW, weightKg}` | [`js/powerChainModel.js:38`](../../js/powerChainModel.js#L38) |
+| roll-up result | `{loads, circuits, board, racks, phases}`; unknown is never 0, a partial total is marked | [`js/powerRollup.js:154`](../../js/powerRollup.js#L154) |
+| part facts | reads `Pset_ElectricalDeviceCommon`, `Pset_DistributionPortTypeCable`, `GrossWeight` | [`js/powerRollup.js:54`](../../js/powerRollup.js#L54) |
+| IFC property sets | `APK_PowerChain`, `APK_PowerCircuit`, `APK_PowerLoad`, `APK_PowerRollup`, `APK_RackQuantities`, group `RedundantFeedGroup` | [`js/ifc/powerToIfc.js:25`](../../js/ifc/powerToIfc.js#L25) |
+| `ifcToPower(text)` | answers `{model, report: {schema, lost}}` | [`js/ifc/ifcToPower.js:54`](../../js/ifc/ifcToPower.js#L54) |
+| mains text | parsed for volts, phases, wires and TN/TT/IT | [`js/ifc/powerToIfc.js:84`](../../js/ifc/powerToIfc.js#L84) |
+| library picker | `APKLibrary.pick({filter, multiple})` answers `[{bim, ref}]`; drag type `application/x-apk-bim`; shortcut Ctrl+Shift+L; element keeps `bimId` and `bimRef {part, url, rev, globalId?}` | [`js/bimLibraryPicker.js:22`](../../js/bimLibraryPicker.js#L22) [`js/bimLibraryPicker.js:64`](../../js/bimLibraryPicker.js#L64) |
+| picker URL order | `/APK%3AOS/system/bim/library/picker.js`, then `https://apk.audio/...`; `setPickerUrls()` changes it | [`js/bimLibraryPicker.js:22`](../../js/bimLibraryPicker.js#L22) |
+
+## Audit coverage
+
+Line-by-line audit of the source. Files under `vendor/` and `Documentation/` are not included.
+
+Read: js/powerChainModel.js, js/powerRollup.js, js/partTypes.js, js/bimLibraryPicker.js, js/softappLink.js and scripts/vendor-ifc.mjs (same bytes as EDITORS.KiCad), config/discovered.json, js/ifc/powerToIfc.js lines 1-230, js/ifc/ifcToPower.js lines 1-156.
+
+Not read: the rest of both js/ifc files, js/app.js, js/powerChainSvg.js, index.html, display.json, package.json, scripts/validate-ifc.py, css/theme.css, test/*, README.md.
+
+Rows above that concern the files that were not read were not re-checked.
